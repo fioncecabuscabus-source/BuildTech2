@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - BuildTech</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f0f2f5;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* ... (Keep all existing CSS styles - no changes) ... */
+    
+    /* Sidebar Navigation */
+    .admin-sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 260px;
+      height: 100vh;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      padding: 20px 0;
+      z-index: 999;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      margin-bottom: 20px;
+    }
+
+    .sidebar-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+    }
+
+    .sidebar-menu li {
+      margin: 0;
+    }
+
+    .sidebar-menu a {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 15px 20px;
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .sidebar-menu a:hover,
+    .sidebar-menu a.active {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border-left: 4px solid #00d4ff;
+      padding-left: 16px;
+    }
+
+    .sidebar-menu i {
+      width: 20px;
+    }
+
+    /* Main Content */
+    .admin-main {
+      margin-left: 260px;
+      padding: 20px;
+    }
+
+    .content-section {
+      display: none;
+    }
+
+    .content-section.active {
+      display: block;
+    }
+
+    .top-navbar {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      margin-bottom: 30px;
+    }
+
+    .navbar-left h1 {
+      font-size: 24px;
+      color: #1e3c72;
+      margin-bottom: 5px;
+    }
+
+    .navbar-left p {
+      color: #999;
+      font-size: 13px;
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .last-updated {
+      text-align: right;
+    }
+
+    .last-updated p {
+      color: #666;
+      font-size: 12px;
+    }
+
+    .last-updated span {
+      font-weight: 600;
+      color: #00d4ff;
+    }
+
+    .btn-logout {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-logout:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(220,53,69,0.3);
+    }
+
+    /* Stats Grid */
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      border-left: 4px solid #007bff;
+      transition: all 0.3s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    .stat-card.completed {
+      border-left-color: #28a745;
+    }
+
+    .stat-card.pending {
+      border-left-color: #ffc107;
+    }
+
+    .stat-card.revenue {
+      border-left-color: #00d4ff;
+    }
+
+    .stat-icon {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .stat-card h3 {
+      color: #999;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-card .number {
+      font-size: 36px;
+      color: #1e3c72;
+      font-weight: 700;
+    }
+
+    /* Orders Section */
+    .orders-section {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      border-bottom: 2px solid #f0f2f5;
+      padding-bottom: 15px;
+    }
+
+    .section-header h2 {
+      font-size: 22px;
+      color: #1e3c72;
+      font-weight: 700;
+    }
+
+    .orders-filters {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 10px 18px;
+      border: 2px solid #e0e0e0;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+      color: #666;
+    }
+
+    .filter-btn:hover {
+      border-color: #007bff;
+      color: #007bff;
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+      color: white;
+      border-color: transparent;
+    }
+
+    /* Table Styles */
+    .orders-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    .orders-table thead {
+      background: #f8f9fa;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .orders-table th {
+      padding: 16px 12px;
+      text-align: left;
+      font-weight: 700;
+      color: #1e3c72;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .orders-table td {
+      padding: 16px 12px;
+      border-bottom: 1px solid #f0f2f5;
+    }
+
+    .orders-table tbody tr {
+      transition: all 0.3s;
+    }
+
+    .orders-table tbody tr:hover {
+      background: #f8f9fa;
+    }
+
+    .order-id {
+      font-weight: 700;
+      color: #007bff;
+      font-size: 13px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-completed {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-pending_payment {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-pending_verification {
+      background: #cce5ff;
+      color: #004085;
+    }
+
+    .order-details-btn {
+      padding: 8px 14px;
+      background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .order-details-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,123,255,0.3);
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 35px;
+      border-radius: 12px;
+      max-width: 750px;
+      max-height: 85vh;
+      overflow-y: auto;
+      width: 100%;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      border-bottom: 2px solid #f0f2f5;
+      padding-bottom: 15px;
+    }
+
+    .modal-header h2 {
+      font-size: 22px;
+      color: #1e3c72;
+      font-weight: 700;
+    }
+
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 28px;
+      cursor: pointer;
+      color: #999;
+      transition: color 0.3s;
+    }
+
+    .close-modal:hover {
+      color: #333;
+    }
+
+    .modal-section {
+      margin-bottom: 25px;
+    }
+
+    .modal-section h4 {
+      color: #1e3c72;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .modal-section p {
+      color: #666;
+      margin: 8px 0;
+      font-size: 14px;
+    }
+
+    .modal-section strong {
+      color: #1e3c72;
+    }
+
+    .modal-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .modal-item-name {
+      flex: 1;
+    }
+
+    .modal-item-name strong {
+      display: block;
+      color: #1e3c72;
+      margin-bottom: 4px;
+    }
+
+    .modal-item-qty {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .modal-item-price {
+      text-align: right;
+      font-weight: 700;
+      color: #007bff;
+    }
+
+    .order-summary {
+      background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+      padding: 15px;
+      border-radius: 6px;
+      border-left: 4px solid #007bff;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      color: #666;
+      font-size: 14px;
+    }
+
+    .summary-row.total {
+      border-top: 2px solid #e0e0e0;
+      padding-top: 12px;
+      margin-top: 12px;
+      font-weight: 700;
+      color: #1e3c72;
+      font-size: 15px;
+    }
+
+    .no-orders {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+      font-size: 16px;
+    }
+
+    /* Dashboard Charts */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .dashboard-card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .dashboard-card h3 {
+      color: #1e3c72;
+      margin-bottom: 15px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .payment-method-list {
+      list-style: none;
+    }
+
+    .payment-method-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f2f5;
+    }
+
+    .payment-method-list li:last-child {
+      border-bottom: none;
+    }
+
+    .recent-orders-list {
+      list-style: none;
+    }
+
+    .recent-orders-list li {
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .recent-orders-list strong {
+      color: #1e3c72;
+    }
+
+    .recent-orders-list small {
+      color: #999;
+    }
+
+    /* Chat Section */
+    .chat-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      height: calc(100vh - 250px);
+    }
+
+    .chat-list-container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-list-header {
+      padding: 20px;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+    }
+
+    .chat-list-header h3 {
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .chat-list-header p {
+      font-size: 12px;
+      opacity: 0.9;
+      margin: 5px 0 0 0;
+    }
+
+    .chat-list-search {
+      padding: 15px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .chat-list-search input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #e0e0e0;
+      border-radius: 20px;
+      outline: none;
+      font-size: 13px;
+    }
+
+    .chat-list-search input:focus {
+      border-color: #007bff;
+    }
+
+    .chat-items {
+      flex: 1;
+      overflow-y: auto;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .chat-item {
+      padding: 15px;
+      border-bottom: 1px solid #f0f2f5;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-item:hover {
+      background: #f8f9fa;
+    }
+
+    .chat-item.active {
+      background: #e8f4fd;
+      border-left: 4px solid #007bff;
+      padding-left: 11px;
+    }
+
+    .chat-item-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-item-name {
+      font-weight: 600;
+      color: #1e3c72;
+      font-size: 14px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chat-item-message {
+      font-size: 12px;
+      color: #999;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 5px;
+    }
+
+    .chat-item-time {
+      font-size: 11px;
+      color: #ccc;
+      white-space: nowrap;
+      margin-left: 10px;
+    }
+
+    .chat-unread {
+      width: 20px;
+      height: 20px;
+      background: #dc3545;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Chat Window */
+    .chat-window-container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-window-header {
+      padding: 20px;
+      background: white;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .chat-window-header h3 {
+      color: #1e3c72;
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .chat-window-header p {
+      color: #999;
+      font-size: 12px;
+      margin: 5px 0 0 0;
+    }
+
+    .chat-messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .chat-empty-state {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #999;
+      text-align: center;
+    }
+
+    .chat-empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+    }
+
+    .message {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      animation: messageSlide 0.3s ease-out;
+    }
+
+    @keyframes messageSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.sent {
+      justify-content: flex-end;
+    }
+
+    .message.received {
+      justify-content: flex-start;
+    }
+
+    .message-bubble {
+      max-width: 60%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      word-wrap: break-word;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .message.sent .message-bubble {
+      background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.received .message-bubble {
+      background: #f0f2f5;
+      color: #333;
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-time {
+      font-size: 11px;
+      color: #999;
+      text-align: center;
+      margin-top: 5px;
+    }
+
+    .chat-input-section {
+      padding: 15px 20px;
+      background: white;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      gap: 10px;
+    }
+
+    .chat-input-wrapper {
+      flex: 1;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .chat-input-wrapper input {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 20px;
+      outline: none;
+      font-size: 14px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      resize: none;
+      max-height: 100px;
+    }
+
+    .chat-input-wrapper input:focus {
+      border-color: #007bff;
+    }
+
+    .btn-send {
+      padding: 10px 16px;
+      background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+      color: white;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-send:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,123,255,0.3);
+    }
+
+    .btn-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Settings Section */
+    .settings-grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .settings-card {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .settings-card h3 {
+      color: #1e3c72;
+      margin-bottom: 15px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .settings-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 1px solid #f0f2f5;
+    }
+
+    .settings-item:last-child {
+      border-bottom: none;
+    }
+
+    .btn-action {
+      padding: 8px 14px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.3s;
+      margin-right: 10px;
+    }
+
+    .btn-action:hover {
+      background: #0056b3;
+    }
+
+    .btn-delete {
+      background: #dc3545;
+    }
+
+    .btn-delete:hover {
+      background: #c82333;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .admin-sidebar {
+        width: 70px;
+      }
+
+      .admin-main {
+        margin-left: 70px;
+      }
+
+      .sidebar-menu a span {
+        display: none;
+      }
+
+      .admin-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .chat-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .orders-table {
+        font-size: 12px;
+      }
+
+      .orders-table th,
+      .orders-table td {
+        padding: 10px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <div class="admin-sidebar">
+    <div class="sidebar-header">
+      <h2><i class="fas fa-store"></i> BuildTech</h2>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="active" onclick="goToSection('dashboard')"><i class="fas fa-chart-line"></i> <span>Dashboard</span></a></li>
+      <li><a onclick="goToSection('orders')"><i class="fas fa-box"></i> <span>Orders</span></a></li>
+      <li><a onclick="goToSection('chat')"><i class="fas fa-comments"></i> <span>Chat Support</span></a></li>
+      <li><a onclick="goToSection('settings')"><i class="fas fa-cogs"></i> <span>Settings</span></a></li>
+      <li><a onclick="logout()"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="admin-main">
+    <!-- Dashboard Section -->
+    <div id="dashboard-section" class="content-section active">
+      <div class="top-navbar">
+        <div class="navbar-left">
+          <h1>Dashboard</h1>
+          <p>Welcome back, Administrator</p>
+        </div>
+        <div class="navbar-right">
+          <div class="last-updated">
+            <p>Last updated:</p>
+            <span id="lastUpdated">--:--:-- --</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="admin-stats">
+        <div class="stat-card">
+          <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+          <h3>Total Orders</h3>
+          <div class="number" id="dashTotalOrders">0</div>
+        </div>
+        <div class="stat-card completed">
+          <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+          <h3>Completed</h3>
+          <div class="number" id="dashCompletedOrders">0</div>
+        </div>
+        <div class="stat-card pending">
+          <div class="stat-icon"><i class="fas fa-clock"></i></div>
+          <h3>Pending Verification</h3>
+          <div class="number" id="dashPendingOrders">0</div>
+        </div>
+        <div class="stat-card revenue">
+          <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+          <h3>Total Revenue</h3>
+          <div class="number" id="dashTotalRevenue">₱0</div>
+        </div>
+      </div>
+
+      <!-- Dashboard Cards -->
+      <div class="dashboard-grid">
+        <div class="dashboard-card">
+          <h3>Payment Methods</h3>
+          <ul class="payment-method-list" id="paymentMethodsList">
+            <li><span>GCash</span> <strong>0</strong></li>
+            <li><span>Bank Transfer</span> <strong>0</strong></li>
+            <li><span>Cash on Delivery</span> <strong>0</strong></li>
+          </ul>
+        </div>
+
+        <div class="dashboard-card">
+          <h3>Order Status</h3>
+          <ul class="payment-method-list">
+            <li><span>Completed</span> <strong id="statusCompleted">0</strong></li>
+            <li><span>Pending Payment</span> <strong id="statusPending">0</strong></li>
+            <li><span>Verification</span> <strong id="statusVerification">0</strong></li>
+          </ul>
+        </div>
+
+        <div class="dashboard-card">
+          <h3>Recent Orders</h3>
+          <ul class="recent-orders-list" id="recentOrdersList">
+            <li><strong>No orders yet</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Orders Section -->
+      <div class="orders-section">
+        <div class="section-header">
+          <h2>All Orders</h2>
+          <span style="color: #999; font-size: 13px;" id="dashTotalOrdersCount">0 orders</span>
+        </div>
+        
+        <div class="orders-filters">
+          <button class="filter-btn active" onclick="filterOrders('all')">All Orders</button>
+          <button class="filter-btn" onclick="filterOrders('completed')">Completed</button>
+          <button class="filter-btn" onclick="filterOrders('pending_payment')">Pending Payment</button>
+          <button class="filter-btn" onclick="filterOrders('pending_verification')">Verification</button>
+        </div>
+
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Payment</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody">
+            <tr><td colspan="8" class="no-orders">Loading orders...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Orders Section -->
+    <div id="orders-section" class="content-section">
+      <div class="top-navbar">
+        <div class="navbar-left">
+          <h1>Orders Management</h1>
+          <p>Manage all customer orders</p>
+        </div>
+      </div>
+
+      <div class="orders-section">
+        <div class="section-header">
+          <h2>All Orders</h2>
+          <span style="color: #999; font-size: 13px;" id="ordersTotalCount">0 orders</span>
+        </div>
+        
+        <div class="orders-filters">
+          <button class="filter-btn active" onclick="filterOrders('all')">All Orders</button>
+          <button class="filter-btn" onclick="filterOrders('completed')">Completed</button>
+          <button class="filter-btn" onclick="filterOrders('pending_payment')">Pending Payment</button>
+          <button class="filter-btn" onclick="filterOrders('pending_verification')">Verification</button>
+        </div>
+
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Payment</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody2">
+            <tr><td colspan="8" class="no-orders">Loading orders...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Chat Section -->
+    <div id="chat-section" class="content-section">
+      <div class="top-navbar">
+        <div class="navbar-left">
+          <h1>Live Chat Support</h1>
+          <p>Chat with customers in real-time</p>
+        </div>
+      </div>
+
+      <div class="chat-grid">
+        <!-- Chat List -->
+        <div class="chat-list-container">
+          <div class="chat-list-header">
+            <h3>Conversations</h3>
+            <p id="adminChatCount">0 active chats</p>
+          </div>
+
+          <div class="chat-list-search">
+            <input type="text" id="adminSearchInput" placeholder="Search customers..." onkeyup="filterAdminChats()">
+          </div>
+
+          <ul class="chat-items" id="adminChatList">
+            <li style="padding: 20px; text-align: center; color: #999;">No conversations yet</li>
+          </ul>
+        </div>
+
+        <!-- Chat Window -->
+        <div class="chat-window-container">
+          <div class="chat-window-header">
+            <h3 id="adminChatWindowTitle">Select a conversation</h3>
+            <p id="adminChatWindowStatus">-</p>
+          </div>
+
+          <div class="chat-messages-area" id="adminChatMessages">
+            <div class="chat-empty-state">
+              <div>
+                <div class="chat-empty-state-icon"><i class="fas fa-comments"></i></div>
+                <p>Select a conversation to start chatting</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-input-section">
+            <div class="chat-input-wrapper">
+              <input 
+                type="text" 
+                id="adminMessageInput" 
+                placeholder="Type your message..." 
+                disabled
+                onkeypress="adminHandleKeyPress(event)"
+              >
+              <button class="btn-send" id="adminSendBtn" disabled onclick="adminSendMessage()">
+                <i class="fas fa-paper-plane"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Section -->
+    <div id="settings-section" class="content-section">
+      <div class="top-navbar">
+        <div class="navbar-left">
+          <h1>Settings</h1>
+          <p>Configure admin settings</p>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="settings-card">
+          <h3>Store Information</h3>
+          <div class="settings-item">
+            <span>Store Name</span>
+            <strong>BuildTech</strong>
+          </div>
+          <div class="settings-item">
+            <span>Store Email</span>
+            <strong>support@buildtech.com</strong>
+          </div>
+          <div class="settings-item">
+            <span>Store Phone</span>
+            <strong>+63 912 345 6789</strong>
+          </div>
+          <div class="settings-item">
+            <span>Location</span>
+            <strong>Manila, Philippines</strong>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3>Shipping Settings</h3>
+          <div class="settings-item">
+            <span>Shipping Fee</span>
+            <strong>₱100.00</strong>
+          </div>
+          <div class="settings-item">
+            <span>Tax Rate</span>
+            <strong>12%</strong>
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <h3>Database Management</h3>
+          <div class="settings-item">
+            <span>Total Users</span>
+            <strong id="totalUsers">0</strong>
+          </div>
+          <div class="settings-item">
+            <span>Total Orders</span>
+            <strong id="settingsTotalOrders">0</strong>
+          </div>
+          <div class="settings-item">
+            <button class="btn-action" onclick="exportData()">Export Data</button>
+            <button class="btn-action btn-delete" onclick="clearAllData()">Clear Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Details Modal -->
+  <div id="orderModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalOrderId"></h2>
+        <button class="close-modal" onclick="closeOrderModal()">&times;</button>
+      </div>
+
+      <div class="modal-section">
+        <h4>Customer Information</h4>
+        <p><strong>Name:</strong> <span id="modalCustomerName"></span></p>
+        <p><strong>Email:</strong> <span id="modalCustomerEmail"></span></p>
+        <p><strong>Phone:</strong> <span id="modalCustomerPhone"></span></p>
+      </div>
+
+      <div class="modal-section">
+        <h4>Delivery Address</h4>
+        <p><span id="modalAddress"></span></p>
+      </div>
+
+      <div class="modal-section">
+        <h4>Items Ordered</h4>
+        <div id="modalItems"></div>
+      </div>
+
+      <div class="modal-section">
+        <h4>Order Summary</h4>
+        <div class="order-summary">
+          <div class="summary-row">
+            <span>Subtotal:</span>
+            <span>₱<span id="modalSubtotal"></span></span>
+          </div>
+          <div class="summary-row">
+            <span>Shipping:</span>
+            <span>₱<span id="modalShipping"></span></span>
+          </div>
+          <div class="summary-row">
+            <span>Tax (12%):</span>
+            <span>₱<span id="modalTax"></span></span>
+          </div>
+          <div class="summary-row total">
+            <span>Total:</span>
+            <span>₱<span id="modalTotal"></span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h4>Payment Details</h4>
+        <p><strong>Method:</strong> <span id="modalPaymentMethod"></span></p>
+        <p><strong>Status:</strong> <span id="modalPaymentStatus"></span></p>
+        <div id="modalPaymentInfo" style="margin-top: 10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="function.js"></script>
+  
+  <script>
+      // ===== CREATE DEFAULT ADMIN ON PAGE LOAD =====
+  function createDefaultAdmin() {
+    const adminId = 'admin-default';
+    const existingAdmin = JSON.parse(localStorage.getItem(`user-${adminId}`));
+
+    if (!existingAdmin) {
+      const defaultAdmin = {
+        id: adminId,
+        email: 'admin@buildtech.com',
+        password: 'admin123',
+        name: 'Administrator',
+        role: 'admin',
+        createdAt: new Date().toISOString()
+      };
+      localStorage.setItem(`user-${adminId}`, JSON.stringify(defaultAdmin));
+      console.log('Default admin created. Email: admin@buildtech.com | Password: admin123');
+    }
+  }
+
+  // Call this on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    createDefaultAdmin();
+  });
+    let allAdminOrders = [];
+    let allAdminChats = {};
+    let adminCurrentChatId = null;
+    let currentFilter = 'all';
+    let autoRefreshInterval = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+      if (!currentUser || currentUser.role !== 'admin') {
+        alert('Admin access required');
+        window.location.href = 'Login.html';
+        return;
+      }
+
+      loadAllOrders();
+      loadAdminChats();
+      updateLastUpdated();
+      
+      autoRefreshInterval = setInterval(() => {
+        loadAllOrders();
+        loadAdminChats();
+        updateLastUpdated();
+      }, 2000);
+    });
+
+    function goToSection(section) {
+      document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+      document.getElementById(section + '-section').classList.add('active');
+
+      document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+      event.target.closest('a').classList.add('active');
+
+      if (section === 'chat') {
+        loadAdminChats();
+      }
+    }
+
+function displayOrders(orders) {
+  const tbody = document.getElementById('ordersTableBody');
+  const tbody2 = document.getElementById('ordersTableBody2');
+  document.getElementById('dashTotalOrdersCount').textContent = `${orders.length} order${orders.length !== 1 ? 's' : ''}`;
+  document.getElementById('ordersTotalCount').textContent = `${orders.length} order${orders.length !== 1 ? 's' : ''}`;
+  
+  if (orders.length === 0) {
+    const emptyRow = '<tr><td colspan="9" class="no-orders">No orders found</td></tr>';
+    if (tbody) tbody.innerHTML = emptyRow;
+    if (tbody2) tbody2.innerHTML = emptyRow;
+    return;
+  }
+
+  let html = '';
+  orders.forEach(order => {
+    const itemCount = order.cart.length;
+    const total = calculateOrderTotal(order);
+    const orderDate = new Date(order.orderDate).toLocaleDateString('en-PH');
+    
+    const canCancelByAdmin = order.status !== 'confirmed' && order.status !== 'shipped' && order.status !== 'completed' && order.status !== 'cancelled' && order.status !== 'rejected';
+    const canProcessOrder = order.status === 'pending_payment' || order.status === 'pending_verification';
+    
+    const statusLabel = {
+      'pending_payment': '⏳ Waiting Payment',
+      'pending_verification': '⏳ Waiting Confirmation',
+      'confirmed': '✅ Confirmed',
+      'shipped': '🚚 Shipped',
+      'completed': '✔️ Completed',
+      'cancelled': '✖️ Cancelled',
+      'rejected': '❌ Rejected'
+    };
+    
+    html += `
+      <tr>
+        <td class="order-id">${order.orderNumber}</td>
+        <td>${order.customer.name}</td>
+        <td>${itemCount} item${itemCount !== 1 ? 's' : ''}</td>
+        <td>₱${total.toLocaleString()}</td>
+        <td>
+          <span class="status-badge status-${order.status}" title="${statusLabel[order.status]}">
+            ${statusLabel[order.status]}
+          </span>
+        </td>
+        <td>${order.paymentDetails.method}</td>
+        <td>${orderDate}</td>
+        <td>
+          <button class="order-details-btn" onclick="viewOrderDetails('${order.orderNumber}')">
+            View
+          </button>
+        </td>
+        <td>
+          <div style="display: flex; gap: 3px; flex-wrap: wrap;">
+            ${canProcessOrder ? `
+              <button class="order-action-btn confirm" onclick="processOrder('${order.orderNumber}', 'confirm')" title="Confirm Order">
+                ✅
+              </button>
+            ` : ''}
+            ${order.status === 'pending_verification' ? `
+              <button class="order-action-btn reject" onclick="processOrder('${order.orderNumber}', 'reject')" title="Reject">
+                ❌
+              </button>
+            ` : ''}
+            ${order.status === 'confirmed' ? `
+              <button class="order-action-btn ship" onclick="processOrder('${order.orderNumber}', 'ship')" title="Ship">
+                🚚
+              </button>
+            ` : ''}
+            ${order.status === 'shipped' ? `
+              <button class="order-action-btn complete" onclick="processOrder('${order.orderNumber}', 'complete')" title="Complete">
+                ✔️
+              </button>
+            ` : ''}
+            ${canCancelByAdmin ? `
+              <button class="order-action-btn cancel" onclick="processOrder('${order.orderNumber}', 'cancel')" title="Cancel">
+                ✖️
+              </button>
+            ` : ''}
+          </div>
+        </td>
+      </tr>
+    `;
+  });
+
+  if (tbody) tbody.innerHTML = html;
+  if (tbody2) tbody2.innerHTML = html;
+}
+
+// Add this CSS to Admin.html style tag
+const adminOrderActionStyles = `
+  .order-action-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+  }
+
+  .order-action-btn.confirm {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+  }
+
+  .order-action-btn.confirm:hover {
+    background: #28a745;
+    color: white;
+    transform: scale(1.1);
+  }
+
+  .order-action-btn.reject {
+    background: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+  }
+
+  .order-action-btn.reject:hover {
+    background: #dc3545;
+    color: white;
+    transform: scale(1.1);
+  }
+
+  .order-action-btn.ship {
+    background: #d1ecf1;
+    border-color: #17a2b8;
+    color: #0c5460;
+  }
+
+  .order-action-btn.ship:hover {
+    background: #17a2b8;
+    color: white;
+    transform: scale(1.1);
+  }
+
+  .order-action-btn.complete {
+    background: #d4edda;
+    border-color: #20c997;
+    color: #155724;
+  }
+
+  .order-action-btn.complete:hover {
+    background: #20c997;
+    color: white;
+    transform: scale(1.1);
+  }
+
+  .order-action-btn.cancel {
+    background: #fff3cd;
+    border-color: #ffc107;
+    color: #856404;
+  }
+
+  .order-action-btn.cancel:hover {
+    background: #ffc107;
+    color: #333;
+    transform: scale(1.1);
+  }
+`;
+
+// Add this function to Admin.html script
+function processOrder(orderNumber, action) {
+  const allKeys = Object.keys(localStorage);
+  let orderFound = false;
+
+  allKeys.forEach(key => {
+    if (key.startsWith('orders-') && !orderFound) {
+      const orders = JSON.parse(localStorage.getItem(key)) || [];
+      const orderIndex = orders.findIndex(o => o.orderNumber === orderNumber);
+      
+      if (orderIndex !== -1) {
+        const order = orders[orderIndex];
+        
+        if (action === 'confirm') {
+          if (order.status === 'pending_payment' || order.status === 'pending_verification') {
+            order.status = 'confirmed';
+            order.confirmedAt = new Date().toISOString();
+            order.confirmedBy = 'admin';
+            showPopupMessage('✅ Order confirmed!', 'success');
+          } else {
+            showPopupMessage('❌ Cannot confirm this order', 'error');
+            return;
+          }
+        } 
+        else if (action === 'reject') {
+          if (order.status === 'pending_verification') {
+            order.status = 'rejected';
+            order.rejectedAt = new Date().toISOString();
+            order.rejectedBy = 'admin';
+            showPopupMessage('✅ Order rejected', 'info');
+          } else {
+            showPopupMessage('❌ Only pending verification can be rejected', 'error');
+            return;
+          }
+        }
+        else if (action === 'cancel') {
+          if (order.status !== 'confirmed' && order.status !== 'shipped' && order.status !== 'completed') {
+            order.status = 'cancelled';
+            order.cancelledAt = new Date().toISOString();
+            order.cancelledBy = 'admin';
+            showPopupMessage('✅ Order cancelled', 'info');
+          } else {
+            showPopupMessage('❌ Cannot cancel confirmed/shipped orders', 'error');
+            return;
+          }
+        }
+        else if (action === 'ship') {
+          if (order.status === 'confirmed') {
+            order.status = 'shipped';
+            order.shippedAt = new Date().toISOString();
+            showPopupMessage('✅ Order shipped!', 'success');
+          } else {
+            showPopupMessage('❌ Only confirmed orders can ship', 'error');
+            return;
+          }
+        }
+        else if (action === 'complete') {
+          if (order.status === 'shipped') {
+            order.status = 'completed';
+            order.completedAt = new Date().toISOString();
+            showPopupMessage('✅ Order completed!', 'success');
+          } else {
+            showPopupMessage('❌ Only shipped orders can complete', 'error');
+            return;
+          }
+        }
+        
+        orders[orderIndex] = order;
+        localStorage.setItem(key, JSON.stringify(orders));
+        orderFound = true;
+        
+        setTimeout(() => {
+          loadAllOrders();
+        }, 1000);
+      }
+    }
+  });
+
+  if (!orderFound) {
+    showPopupMessage('❌ Order not found', 'error');
+  }
+}
+
+    function filterOrders(status) {
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+
+      currentFilter = status;
+
+      if (status === 'all') {
+        displayOrders(allAdminOrders);
+      } else {
+        const filtered = allAdminOrders.filter(order => order.status === status);
+        displayOrders(filtered);
+      }
+    }
+
+    function viewOrderDetails(orderNumber) {
+      const order = allAdminOrders.find(o => o.orderNumber === orderNumber);
+      
+      if (!order) return;
+
+      const total = calculateOrderTotal(order);
+      const subtotal = total - 100 - Math.round((total - 100) * 0.12);
+
+      document.getElementById('modalOrderId').textContent = orderNumber;
+      document.getElementById('modalCustomerName').textContent = order.customer.name;
+      document.getElementById('modalCustomerEmail').textContent = order.customer.email;
+      document.getElementById('modalCustomerPhone').textContent = order.customer.phone;
+      document.getElementById('modalAddress').textContent = `${order.address.street}, ${order.address.city}, ${order.address.province} ${order.address.zip}`;
+
+      let itemsHtml = '';
+      order.cart.forEach(item => {
+        const price = parseInt(item.price.toString().replace(/[^0-9]/g, ''));
+        const itemTotal = price * item.qty;
+        itemsHtml += `
+          <div class="modal-item">
+            <div class="modal-item-name">
+              <strong>${item.name}</strong>
+              <p class="modal-item-qty">Qty: ${item.qty} x ₱${price.toLocaleString()}</p>
+            </div>
+            <div class="modal-item-price">₱${itemTotal.toLocaleString()}</div>
+          </div>
+        `;
+      });
+      document.getElementById('modalItems').innerHTML = itemsHtml;
+
+      const shipping = 100;
+      const tax = Math.round(subtotal * 0.12);
+
+      document.getElementById('modalSubtotal').textContent = subtotal.toLocaleString();
+      document.getElementById('modalShipping').textContent = shipping.toLocaleString();
+      document.getElementById('modalTax').textContent = tax.toLocaleString();
+      document.getElementById('modalTotal').textContent = total.toLocaleString();
+
+      document.getElementById('modalPaymentMethod').textContent = order.paymentDetails.method;
+      document.getElementById('modalPaymentStatus').textContent = order.status.replace(/_/g, ' ').toUpperCase();
+
+      let paymentInfo = '';
+      if (order.paymentDetails.method === 'GCash') {
+        paymentInfo = `<p><strong>Reference:</strong> ${order.paymentDetails.reference}</p>
+                       <p><strong>Sender Phone:</strong> ${order.paymentDetails.senderPhone}</p>`;
+      } else if (order.paymentDetails.method === 'Bank Transfer') {
+        paymentInfo = `<p><strong>Reference:</strong> ${order.paymentDetails.reference}</p>
+                       <p><strong>Account Name:</strong> ${order.paymentDetails.accountName}</p>`;
+      }
+      document.getElementById('modalPaymentInfo').innerHTML = paymentInfo;
+
+      document.getElementById('orderModal').classList.add('active');
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal').classList.remove('active');
+    }
+
+    function calculateOrderTotal(order) {
+      let subtotal = 0;
+      order.cart.forEach(item => {
+        const price = parseInt(item.price.toString().replace(/[^0-9]/g, ''));
+        subtotal += price * item.qty;
+      });
+      const shipping = 100;
+      const tax = Math.round(subtotal * 0.12);
+      return subtotal + shipping + tax;
+    }
+
+    function updateStats() {
+      const total = allAdminOrders.length;
+      const completed = allAdminOrders.filter(o => o.status === 'completed').length;
+      const pending = allAdminOrders.filter(o => o.status === 'pending_verification').length;
+
+      let revenue = 0;
+      let gcashCount = 0;
+      let bankCount = 0;
+      let codCount = 0;
+
+      allAdminOrders.forEach(order => {
+        revenue += calculateOrderTotal(order);
+        
+        if (order.paymentDetails.method === 'GCash') gcashCount++;
+        else if (order.paymentDetails.method === 'Bank Transfer') bankCount++;
+        else if (order.paymentDetails.method === 'Cash on Delivery') codCount++;
+      });
+
+      document.getElementById('dashTotalOrders').textContent = total;
+      document.getElementById('dashCompletedOrders').textContent = completed;
+      document.getElementById('dashPendingOrders').textContent = pending;
+      document.getElementById('dashTotalRevenue').textContent = '₱' + revenue.toLocaleString();
+
+      const paymentHtml = `
+        <li><span>GCash</span> <strong>${gcashCount}</strong></li>
+        <li><span>Bank Transfer</span> <strong>${bankCount}</strong></li>
+        <li><span>Cash on Delivery</span> <strong>${codCount}</strong></li>
+      `;
+      document.getElementById('paymentMethodsList').innerHTML = paymentHtml;
+
+      document.getElementById('statusCompleted').textContent = completed;
+      document.getElementById('statusPending').textContent = allAdminOrders.filter(o => o.status === 'pending_payment').length;
+      document.getElementById('statusVerification').textContent = pending;
+
+      const recentOrders = allAdminOrders.slice(0, 5);
+      let recentHtml = '';
+      if (recentOrders.length === 0) {
+        recentHtml = '<li><strong>No orders yet</strong></li>';
+      } else {
+        recentOrders.forEach(order => {
+          const total = calculateOrderTotal(order);
+          recentHtml += `
+            <li>
+              <strong>${order.orderNumber}</strong>
+              <br>
+              <small>${order.customer.name} - ₱${total.toLocaleString()}</small>
+            </li>
+          `;
+        });
+      }
+      document.getElementById('recentOrdersList').innerHTML = recentHtml;
+
+      document.getElementById('settingsTotalOrders').textContent = total;
+      
+      let totalUsers = 0;
+      const allKeys = Object.keys(localStorage);
+      allKeys.forEach(key => {
+        if (key.startsWith('user-')) totalUsers++;
+      });
+      document.getElementById('totalUsers').textContent = totalUsers;
+    }
+
+    function updateLastUpdated() {
+      const now = new Date();
+      const timeString = now.toLocaleTimeString('en-PH');
+      document.getElementById('lastUpdated').textContent = timeString;
+    }
+
+    // ===== FIXED ADMIN CHAT FUNCTIONS =====
+    function loadAdminChats() {
+      allAdminChats = {};
+      const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+      if (!currentUser) return;
+
+      const allKeys = Object.keys(localStorage);
+      
+      // Search all chats from all users
+      allKeys.forEach(key => {
+        if (key.startsWith('chats-')) {
+          const userId = key.replace('chats-', '');
+          const userChats = JSON.parse(localStorage.getItem(key)) || {};
+          
+          // Look for chats that involve the admin
+          Object.keys(userChats).forEach(chatId => {
+            const chat = userChats[chatId];
+            
+            // If this chat involves admin (check if otherUserId contains 'admin' or is the admin)
+            if (chat.otherUserId === 'admin-default' || chatId.includes(currentUser.id)) {
+              // Only add if we haven't seen this chat yet (avoid duplicates)
+              if (!allAdminChats[chatId]) {
+                allAdminChats[chatId] = {
+                  ...chat,
+                  userId: userId
+                };
+              }
+            }
+          });
+        }
+      });
+
+      displayAdminChatList();
+    }
+
+    function displayAdminChatList() {
+      const chatList = document.getElementById('adminChatList');
+      const chatIds = Object.keys(allAdminChats).sort((a, b) => 
+        new Date(allAdminChats[b].lastMessage?.time || 0) - new Date(allAdminChats[a].lastMessage?.time || 0)
+      );
+
+      document.getElementById('adminChatCount').textContent = `${chatIds.length} active chat${chatIds.length !== 1 ? 's' : ''}`;
+
+      if (chatIds.length === 0) {
+        chatList.innerHTML = '<li style="padding: 20px; text-align: center; color: #999;">No conversations yet</li>';
+        return;
+      }
+
+      let html = '';
+      const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+      chatIds.forEach(chatId => {
+        const chat = allAdminChats[chatId];
+        const unreadCount = chat.messages.filter(m => m.isRead === false && m.sender !== currentUser.id).length;
+        const msgTime = new Date(chat.lastMessage?.time || Date.now()).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' });
+
+        html += `
+          <li class="chat-item ${adminCurrentChatId === chatId ? 'active' : ''}" onclick="adminSelectChat('${chatId}')">
+            <div class="chat-item-content">
+              <div class="chat-item-name">${chat.otherUserName}</div>
+              <div class="chat-item-message">${chat.lastMessage?.text?.substring(0, 30) || 'No messages'}...</div>
+            </div>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 5px;">
+              <div class="chat-item-time">${msgTime}</div>
+              ${unreadCount > 0 ? `<div class="chat-unread">${unreadCount}</div>` : ''}
+            </div>
+          </li>
+        `;
+      });
+
+      chatList.innerHTML = html;
+    }
+
+    function filterAdminChats() {
+      const searchTerm = document.getElementById('adminSearchInput').value.toLowerCase();
+      const items = document.querySelectorAll('.chat-item');
+
+      items.forEach(item => {
+        const name = item.querySelector('.chat-item-name').textContent.toLowerCase();
+        const message = item.querySelector('.chat-item-message').textContent.toLowerCase();
+        
+        if (name.includes(searchTerm) || message.includes(searchTerm)) {
+          item.style.display = '';
+        } else {
+          item.style.display = 'none';
+        }
+      });
+    }
+
+    function adminSelectChat(chatId) {
+      adminCurrentChatId = chatId;
+      const chat = allAdminChats[chatId];
+      const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+      chat.messages.forEach(m => {
+        if (m.sender !== currentUser.id) {
+          m.isRead = true;
+        }
+      });
+
+      // Update in customer's chats
+      const customerChatsKey = `chats-${chat.userId}`;
+      const customerChats = JSON.parse(localStorage.getItem(customerChatsKey)) || {};
+      
+      Object.keys(customerChats).forEach(cid => {
+        if (cid === chatId || cid.includes(currentUser.id)) {
+          customerChats[cid] = chat;
+        }
+      });
+      localStorage.setItem(customerChatsKey, JSON.stringify(customerChats));
+
+      document.getElementById('adminMessageInput').disabled = false;
+      document.getElementById('adminSendBtn').disabled = false;
+
+      document.getElementById('adminChatWindowTitle').textContent = chat.otherUserName;
+      document.getElementById('adminChatWindowStatus').textContent = 'Active now';
+
+      adminDisplayChatMessages();
+      displayAdminChatList();
+    }
+
+    function adminDisplayChatMessages() {
+      const chat = allAdminChats[adminCurrentChatId];
+      const messagesDiv = document.getElementById('adminChatMessages');
+
+      if (!chat || !chat.messages || chat.messages.length === 0) {
+        messagesDiv.innerHTML = `
+          <div class="chat-empty-state">
+            <div>
+              <div class="chat-empty-state-icon"><i class="fas fa-comments"></i></div>
+              <p>Start a conversation with ${chat?.otherUserName || 'customer'}</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+
+      chat.messages.forEach(msg => {
+        const msgTime = new Date(msg.time).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit' });
+        const isFromAdmin = msg.sender === currentUser.id;
+
+        html += `
+          <div class="message ${isFromAdmin ? 'sent' : 'received'}">
+            <div>
+              <div class="message-bubble">${escapeHtmlAdmin(msg.text)}</div>
+              <div class="message-time">${msgTime}</div>
+            </div>
+          </div>
+        `;
+      });
+
+      messagesDiv.innerHTML = html;
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function adminSendMessage() {
+      const messageInput = document.getElementById('adminMessageInput');
+      const messageText = messageInput.value.trim();
+
+      if (!messageText || !adminCurrentChatId) return;
+
+      const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+      const chat = allAdminChats[adminCurrentChatId];
+
+      if (!chat || !chat.messages) {
+        chat.messages = [];
+      }
+
+      const message = {
+        sender: currentUser.id,
+        text: messageText,
+        time: new Date().toISOString(),
+        isRead: false
+      };
+
+      chat.messages.push(message);
+      chat.lastMessage = { text: messageText, time: new Date().toISOString() };
+
+      // Update in customer's chats
+      const customerChatsKey = `chats-${chat.userId}`;
+      const customerChats = JSON.parse(localStorage.getItem(customerChatsKey)) || {};
+      
+      Object.keys(customerChats).forEach(cid => {
+        if (cid === adminCurrentChatId || cid.includes(currentUser.id)) {
+          if (!customerChats[cid].messages) {
+            customerChats[cid].messages = [];
+          }
+          customerChats[cid].messages.push(message);
+          customerChats[cid].lastMessage = { text: messageText, time: new Date().toISOString() };
+        }
+      });
+      
+      localStorage.setItem(customerChatsKey, JSON.stringify(customerChats));
+
+      messageInput.value = '';
+      adminDisplayChatMessages();
+      displayAdminChatList();
+    }
+
+    function adminHandleKeyPress(event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        adminSendMessage();
+      }
+    }
+
+    function escapeHtmlAdmin(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = 'Login.html';
+    }
+
+    function exportData() {
+      const data = {
+        orders: allAdminOrders,
+        exportDate: new Date().toISOString()
+      };
+      
+      const dataStr = JSON.stringify(data, null, 2);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `buildtech_export_${new Date().toISOString().split('T')[0]}.json`;
+      link.click();
+      
+      showPopupMessage('Data exported successfully!', 'success');
+    }
+
+    function clearAllData() {
+      if (confirm('Are you sure you want to clear all data? This cannot be undone!')) {
+        localStorage.clear();
+        showPopupMessage('All data has been cleared.', 'success');
+        location.reload();
+      }
+    }
+
+    document.getElementById('orderModal').addEventListener('click', function(event) {
+      if (event.target === this) {
+        closeOrderModal();
+      }
+    });
+
+    window.addEventListener('beforeunload', function() {
+      if (autoRefreshInterval) clearInterval(autoRefreshInterval);
+    });
+  </script>
+</body>
+</html>
